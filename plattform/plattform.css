@@ -143,3 +143,219 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(176,112,63,.3);bo
   .merke span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ==================== porteføljen (portefolje.js) ==================== */
+.menyskille{flex:1}
+.del{display:flex;flex-direction:column;gap:14px}
+main > .del,main .to{margin-top:14px}
+#fane > .del{margin-top:22px}
+.seksjonshode{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.status{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--cu-ink);background:#F6EDE5;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.anslag{display:inline-block;font-size:13px;font-weight:400;letter-spacing:0;color:#6B4A12;background:#F7EBCF;padding:2px 8px;border-radius:999px;margin-right:8px;vertical-align:1px}
+.fare{color:var(--fare)} .ok{color:var(--ok)}
+.lenke{font-size:17px;text-underline-offset:4px}
+.knapp.tekst{background:none;color:var(--ink-2);padding:8px 10px;min-height:42px;font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
+.knapp.tekst.sikker{color:var(--fare);font-weight:500}
+
+/* pengene øverst */
+.kassen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--slate);color:#fff;border-radius:20px;overflow:hidden}
+.kassen a{display:flex;flex-direction:column;gap:6px;padding:26px 24px;text-decoration:none;border-left:1px solid rgba(255,255,255,.12);transition:background .2s;min-width:0}
+.kassen a:first-child{border-left:0}
+.kassen a:hover{background:rgba(255,255,255,.06)}
+.kassen a > span{font-size:16px;color:#C9CCCE;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:28px}
+.kassen b{font-size:clamp(25px,2.5vw,33px);font-weight:500;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.kassen small{font-size:15px;line-height:1.45;color:#C9CCCE}
+.kassen .viktig{background:#2B3338}
+.kassen .viktig b{color:#F0C9A6}
+.kassen .anslag{margin:0;background:rgba(247,235,207,.16);color:#F3DDAE}
+
+/* eiendommene */
+.eiendommer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ekort{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.ekort:hover{border-color:var(--cu);box-shadow:0 14px 34px -20px rgba(23,28,32,.4)}
+.ebilde{position:relative;aspect-ratio:4/3;background:var(--wash)}
+.ebilde img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ebilde .status{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94)}
+.etekst{display:flex;flex-direction:column;gap:6px;padding:18px;flex:1}
+.etekst .sted{color:var(--ink-2);font-size:16px}
+.etekst .neste{font-size:17px;line-height:1.4;margin-top:8px}
+.etekst small{display:block;color:var(--ink-3);font-size:14px}
+.etekst .tall{margin-top:auto;padding-top:12px;font-size:15px;color:var(--ink-2)}
+
+/* oppgaver og mål */
+.to{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.stegliste,.målliste,.hvem,.faktaliste,.kalender{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.steg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);transition:opacity .2s}
+.stegliste li:first-child,.målliste li:first-child,.hvem li:first-child,.faktaliste li:first-child,.kalender li:first-child{border-top:0}
+.steg.gjort{opacity:.4}
+.hake{width:44px;height:44px;margin:-4px 0 -4px -8px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.hake::before{content:"";width:26px;height:26px;border:2px solid #A9A59C;border-radius:50%;transition:background .15s,border-color .15s}
+.hake:hover::before{border-color:var(--ok);background:#E3EEE6}
+.ferdige .hake::before,.gjort .hake::before{background:var(--ok);border-color:var(--ok)}
+.ferdige strong{font-weight:400;color:var(--ink-2)}
+.rad-knapp{font:inherit;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer;color:inherit;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rad-knapp strong{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.rad-knapp:hover strong{text-decoration:underline;text-underline-offset:3px}
+.rad-knapp span{font-size:15px;color:var(--ink-2)}
+.rad-knapp span:empty{display:none}
+.frist{font-size:16px;text-align:right;white-space:nowrap}
+.frist small{display:block;font-size:14px;color:var(--ink-3)}
+.frist.snart,.frist.snart small{color:var(--cu-ink)}
+.frist.over,.frist.over small{color:var(--fare)}
+.målliste li{border-top:1px solid var(--line)}
+.mål{font:inherit;width:100%;text-align:left;background:none;border:0;padding:16px 18px;cursor:pointer;color:inherit;display:flex;flex-direction:column;gap:4px}
+.mål:hover{background:#FBFAF7}
+.mål strong{font-weight:500;line-height:1.35}
+.mål > span:last-child{font-size:15px;color:var(--ink-2)}
+.målstatus{align-self:flex-start;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.målstatus::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #A9A59C}
+.målstatus.s1::before{background:var(--cu);border-color:var(--cu)}
+.målstatus.s2::before{background:var(--ok);border-color:var(--ok)}
+
+/* eiendomssiden */
+#fane{display:flex;flex-direction:column;gap:22px}
+.ehero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--slate);color:#fff}
+.ehero{min-height:360px}
+.ehero img{width:100%;height:100%;min-height:0;max-height:420px;object-fit:cover;display:block}
+.etall{display:flex;flex-direction:column}
+.etall div{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px 26px;border-top:1px solid rgba(255,255,255,.12)}
+.etall div:first-child{border-top:0}
+.etall span,.etall small{color:#C9CCCE;font-size:16px}
+.etall b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.2}
+.etall .anslag{background:rgba(247,235,207,.16);color:#F3DDAE;font-size:13px}
+.ingress{font-size:21px;line-height:1.5;max-width:62ch;text-wrap:pretty}
+.målrad{font-size:18px;max-width:70ch}
+.målrad span{display:block;color:var(--cu-ink);font-size:15px}
+.tegninger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tegning{font:inherit;position:relative;text-align:left;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:inherit;min-width:0}
+.tegning:hover{border-color:var(--cu)}
+.tegning .type{padding:5px 10px}
+.tegning strong{font-weight:500;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.tegning small{color:var(--ink-3);font-size:15px;margin-top:auto}
+.nyest{position:absolute;right:16px;top:18px;font-size:14px;color:var(--ok);font-weight:500}
+.mulighet{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.mulighet.dempet{opacity:.65}
+.mulighet > p{max-width:70ch;color:var(--ink-2)}
+.m-topp,.lk-topp{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.regnestykke{display:flex;gap:36px;flex-wrap:wrap;margin:0}
+.regnestykke dt{font-size:15px;color:var(--ink-2)}
+.regnestykke dd{margin:0;font-size:20px;font-weight:500}
+summary{cursor:pointer;font-weight:500;padding:8px 0}
+summary span{font-weight:400;color:var(--ink-2);font-size:16px;margin-left:6px}
+.mulighet details{border-top:1px solid var(--line);padding-top:8px}
+.mulighet h4{margin:16px 0 8px;font-size:17px;font-weight:500}
+.hvem li{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.hvem li > div:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 220px}
+.hvem strong{font-weight:500}
+.hvem span{font-size:16px;color:var(--ink-2)}
+.hvem small{font-size:14px;color:var(--ink-3)}
+.kontaktknapper{display:flex;gap:8px;flex-wrap:wrap}
+.kontaktknapper:empty{display:none}
+.faktaliste li{display:flex;justify-content:space-between;gap:20px;padding:12px 18px;border-top:1px solid var(--line)}
+.faktaliste span{color:var(--ink-2)}
+.faktaliste strong{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.faktaliste strong:only-child{text-align:left}
+
+/* penger og lån */
+.kontoer,.lånerad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.konto,.lånekort{font:inherit;text-align:left;cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.konto:hover,.lånekort:hover{border-color:var(--cu)}
+.konto .anslag{margin:0;flex:none}
+.konto span:first-child{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;color:var(--ink-2)}
+.konto b{font-size:28px;font-weight:500;letter-spacing:-.03em}
+.konto small{color:var(--ink-2);font-size:15px}
+.lånekort strong{font-size:21px;font-weight:500}
+.lånekort .sted{color:var(--ink-2)}
+.lånekort dl{margin:8px 0 0;width:100%}
+.lånekort dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line)}
+.lånekort dt{color:var(--ink-2);font-size:16px}
+.lånekort dd{margin:0;text-align:right;font-weight:500}
+.lånekort dd small{display:block;font-weight:400;color:var(--ink-2);font-size:15px}
+.lk-topp .anslag{margin:0}
+.kalender li{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:18px;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
+.kalender time{color:var(--ink-2);font-size:16px}
+.kalender div{display:flex;flex-direction:column}
+.kalender strong{font-weight:500}
+.kalender span{font-size:15px;color:var(--ink-2)}
+.kalender b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.kalender b small{display:block;font-weight:400;color:var(--ink-3);font-size:13px}
+.kalender .stor{background:#FBF5EF}
+.kalender .stor b{color:var(--fare)}
+
+/* leverandører */
+.levfilter{align-items:end}
+.kryss{display:flex;flex-direction:row!important;align-items:center;gap:12px;font-size:17px;min-height:52px;cursor:pointer;color:var(--ink)}
+.kryss input{width:24px;height:24px;min-height:0;accent-color:var(--slate);flex:none}
+.faggruppe{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.faggruppe summary{display:flex;align-items:center;gap:12px;padding:16px 20px;list-style:none;min-height:60px}
+.faggruppe summary::-webkit-details-marker{display:none}
+.faggruppe summary h2{font-size:20px}
+.faggruppe summary span{margin-left:auto;color:var(--ink-2)}
+.faggruppe summary::after{content:"";width:9px;height:9px;border:solid var(--ink-3);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.faggruppe[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.faggruppe .levkort-rad{padding:4px 20px 20px}
+.faggruppe .levkort{background:var(--bg)}
+#lev-liste{gap:10px}
+.levkort-rad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.levkort{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.levkort h3{font-size:19px;letter-spacing:-.02em}
+.levkort p{font-size:16px;overflow-wrap:anywhere}
+.levkort .epost{color:var(--ink-2)}
+.levkort .tlf{font-variant-numeric:tabular-nums}
+.levkort .kontaktknapper{margin-top:auto;padding-top:10px}
+.merkelapper{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px!important}
+.merkelapper:empty{display:none}
+.merkelapper span{font-size:14px;background:var(--wash);color:var(--ink-2);padding:3px 10px;border-radius:999px}
+.merkelapper .grå{background:#F7EBCF;color:#6B4A12}
+
+/* dialog */
+.dialog{border:0;border-radius:20px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:inherit;background:var(--paper);box-shadow:0 40px 100px -30px rgba(0,0,0,.5)}
+.dialog::backdrop{background:rgba(23,28,32,.5)}
+.dialog-form{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.dialog-form h2{padding:24px 26px 14px}
+.dialog-felter{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 26px 20px;overflow-y:auto;align-items:start}
+.dialog-felter > *{grid-column:1/-1}
+.dialog-felter > .halv{grid-column:auto}
+.dialog-form > p{margin:0 26px 14px}
+.dialog-bunn{display:flex;gap:10px;flex-wrap:wrap;padding:16px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.dialog-bunn .tekst{margin-left:auto}
+.felt small{color:var(--ink-3);font-size:14px}
+fieldset.felt{border:0;padding:0;margin:0;min-width:0}
+fieldset legend{padding:0;margin-bottom:8px;font-size:16px;color:var(--ink-2)}
+.piller{display:flex;flex-wrap:wrap;gap:8px}
+.piller label{cursor:pointer}
+.piller input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.piller span{display:block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:16px}
+.piller input:checked + span{background:var(--slate);color:#fff;border-color:var(--slate)}
+.piller input:focus-visible + span{outline:3px solid rgba(176,112,63,.55);outline-offset:2px}
+.skjemafeil{color:var(--fare);background:#FBEDEA;border-radius:10px;padding:12px 14px}
+
+@media (max-width:1080px){.eiendommer,.kassen{grid-template-columns:repeat(2,minmax(0,1fr))}.kassen a:nth-child(3){border-left:0}.kassen a:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}.levkort-rad,.tegninger{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.to,.ehero{grid-template-columns:minmax(0,1fr)}.ehero{min-height:0}.ehero img{height:260px}}
+@media (max-width:720px){
+  main{padding-top:24px}
+  .menyskille{display:none}
+  .meny{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .meny a{white-space:nowrap}
+  .faner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .faner button{white-space:nowrap;font-size:17px;margin-right:8px}
+  .etall div{padding:16px 20px}
+  .ingress{font-size:19px}
+  .kalender li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+  .kalender time{grid-column:1/-1}
+}
+@media (max-width:620px){
+  .kassen{grid-template-columns:minmax(0,1fr)}
+  .kassen a{padding:18px 20px;border-left:0}
+  .kassen a + a{border-top:1px solid rgba(255,255,255,.12)}
+  .kassen b{font-size:27px}
+  .eiendommer,.levkort-rad,.tegninger{grid-template-columns:minmax(0,1fr)}
+  .ebilde{aspect-ratio:16/9}
+  .steg{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 14px}
+  .frist{grid-column:2;text-align:left;display:flex;flex-wrap:wrap;gap:0 8px}
+  .frist small{font-size:16px}
+  .frist small::before{content:"· "}
+  .dialog-felter{grid-template-columns:1fr;padding-inline:18px}
+  .dialog-felter > .halv{grid-column:1/-1}
+  .dialog-form h2,.dialog-bunn{padding-inline:18px}
+}

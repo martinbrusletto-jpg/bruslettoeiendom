@@ -1,11 +1,11 @@
-// Plattformen til Brusletto Eiendom. Én side, adresser med # (#/, #/p/<id>, #/p/<id>/regnskap, #/brukere, #/passord).
+// Plattformen til Brusletto Eiendom. Én side, adresser med #: #/ (oversikt), #/okonomi, #/oppgaver, #/leverandorer, #/startpakke,
+// #/p/<id>, #/p/<id>/dokumenter, #/p/<id>/regnskap, #/brukere, #/passord. Porteføljevisningene ligger i portefolje.js.
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const main = $('#innhold');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kr = n => (Math.round(+n || 0)).toLocaleString('nb-NO') + ' kr';
-  const mill = n => (Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('nb-NO', { maximumFractionDigits: 1 }) + ' mill.' : kr(n));
   const dato = s => s ? new Date(s).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const størrelse = b => b > 1e6 ? (b / 1e6).toLocaleString('nb-NO', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' kB';
   const iDag = () => new Date().toISOString().slice(0, 10);
@@ -46,7 +46,7 @@
 
   // ---------- opp- og nedlasting i deler ----------
   async function lastOpp(fil, prosjekt, kategori, vis) {
-    const { id, del } = await api('filer/start', { metode: 'POST', data: { prosjekt, navn: fil.name, type: fil.type, storrelse: fil.size, kategori } });
+    const { id, del } = await api('filer/start', { metode: 'POST', data: { prosjekt, navn: fil.name, type: fil.type, storrelse: fil.size, kategori, filDato: fil.lastModified ? new Date(fil.lastModified).toISOString() : null } });
     const deler = Math.max(1, Math.ceil(fil.size / del));
     for (let n = 0; n < deler; n++) {
       const bit = fil.slice(n * del, (n + 1) * del);
@@ -83,59 +83,22 @@
   }
 
   // ---------- visninger ----------
-  async function visProsjekter() {
-    const liste = await api('prosjekter');
-    const nøkkeltall = await Promise.all(liste.map(async p => {
-      const [filer, r] = await Promise.all([api('filer?prosjekt=' + p.id).catch(() => []), api('regnskap?prosjekt=' + p.id).catch(() => null)]);
-      const budsjett = r ? r.poster.reduce((s, x) => s + x.budsjett, 0) : 0, brukt = r ? r.bilag.reduce((s, x) => s + x.belop, 0) : 0;
-      return { filer: filer.length, budsjett, brukt };
-    }));
-    main.innerHTML = `
-      <div class="p-hode"><h1>Prosjekter</h1><p class="hjelp">Velg et prosjekt for å se dokumenter, tegninger og byggeregnskap.</p></div>
-      <div class="kort-rutenett">
-        ${liste.map((p, i) => `
-          <a class="pkort" href="#/p/${esc(p.id)}">
-            <span class="status">${esc(p.status || 'Under arbeid')}</span>
-            <h2>${esc(p.navn)}</h2>
-            <p class="sted">${esc(p.sted)}</p>
-            <p class="tall">${nøkkeltall[i].filer} ${nøkkeltall[i].filer === 1 ? 'dokument' : 'dokumenter'}${nøkkeltall[i].budsjett ? ` · brukt ${mill(nøkkeltall[i].brukt)} av ${mill(nøkkeltall[i].budsjett)}` : nøkkeltall[i].brukt ? ` · brukt ${mill(nøkkeltall[i].brukt)}` : ''}</p>
-          </a>`).join('')}
-        <div class="pkort ny" id="nytt-prosjekt">
-          <button class="knapp lys" type="button" id="vis-nytt">+ Nytt prosjekt</button>
-        </div>
-      </div>`;
-    $('#vis-nytt').onclick = () => {
-      $('#nytt-prosjekt').innerHTML = `
-        <form class="panel" id="nytt-skjema" style="border:0;padding:0;width:100%">
-          <h3>Nytt prosjekt</h3>
-          <label class="felt">Navn, for eksempel adressen<input name="navn" required></label>
-          <label class="felt">Sted<input name="sted" placeholder="For eksempel Vinderen, Oslo"></label>
-          <div class="rad"><button class="knapp">Lag prosjektet</button><button class="knapp lys" type="button" id="avbryt-nytt">Avbryt</button></div>
-        </form>`;
-      $('#nytt-skjema [name=navn]').focus();
-      $('#avbryt-nytt').onclick = visProsjekter;
-      $('#nytt-skjema').onsubmit = async e => {
-        e.preventDefault();
-        const f = e.target;
-        const p = await prøv(() => api('prosjekter', { metode: 'POST', data: { navn: f.navn.value, sted: f.sted.value } }), 'Prosjektet er laget.');
-        location.hash = '#/p/' + p.id;
-      };
-    };
-  }
+  const P = window.lagPortefolje({ $, main, esc, api, prøv, beskjed, lastOpp, åpne, filtype, meg: () => meg });
 
+  const FANER = { oversikt: 'Oversikt', dokumenter: 'Tegninger og dokumenter', regnskap: 'Byggeregnskap' };
   async function visProsjekt(pid, fane) {
     const p = (await api('prosjekter')).find(x => x.id === pid);
-    if (!p) { main.innerHTML = '<a class="tilbake" href="#/">← Alle prosjekter</a><h1>Fant ikke prosjektet</h1>'; return; }
+    if (!p) { main.innerHTML = '<a class="tilbake" href="#/">← Oversikt</a><h1>Fant ikke eiendommen</h1>'; return; }
+    fane = FANER[fane] ? fane : 'oversikt';
     main.innerHTML = `
-      <a class="tilbake" href="#/">← Alle prosjekter</a>
-      <div class="p-hode"><h1>${esc(p.navn)}</h1><p class="sted">${esc(p.sted)}${p.side ? ` · <a href="${esc(p.side)}" target="_blank" rel="noopener">Se salgssiden</a>` : ''}</p></div>
-      <div class="faner" role="tablist">
-        <button role="tab" class="${fane === 'regnskap' ? '' : 'på'}" data-fane="dokumenter">Dokumenter og tegninger</button>
-        <button role="tab" class="${fane === 'regnskap' ? 'på' : ''}" data-fane="regnskap">Byggeregnskap</button>
-      </div>
+      <a class="tilbake" href="#/">← Oversikt</a>
+      <div class="seksjonshode"><div class="p-hode"><h1>${esc(p.navn)}</h1><p class="sted">${esc([p.sted, p.status].filter(Boolean).join(' · '))}${p.side ? ` · <a href="${esc(p.side)}" target="_blank" rel="noopener">Se salgssiden</a>` : ''}</p></div>
+        <button class="knapp lys liten" type="button" id="endre-eiendom">Endre status</button></div>
+      <div class="faner" role="tablist">${Object.entries(FANER).map(([k, n]) => `<button role="tab" aria-selected="${k === fane}" class="${k === fane ? 'på' : ''}" data-fane="${k}">${n}</button>`).join('')}</div>
       <section id="fane"></section>`;
-    main.querySelectorAll('[data-fane]').forEach(b => b.onclick = () => { location.hash = `#/p/${pid}${b.dataset.fane === 'regnskap' ? '/regnskap' : ''}`; });
-    if (fane === 'regnskap') await visRegnskap(p); else await visDokumenter(p);
+    main.querySelectorAll('[data-fane]').forEach(b => b.onclick = () => { location.hash = `#/p/${pid}${b.dataset.fane === 'oversikt' ? '' : '/' + b.dataset.fane}`; });
+    $('#endre-eiendom').onclick = () => P.eiendomsskjema(p, () => visProsjekt(pid, fane));
+    if (fane === 'regnskap') await visRegnskap(p); else if (fane === 'dokumenter') await visDokumenter(p); else await P.visEiendom(p, $('#fane'));
   }
 
   // ---------- dokumenter ----------
@@ -335,7 +298,7 @@
     if (meg.rolle !== 'admin') { location.hash = '#/'; return; }
     const liste = await api('brukere');
     main.innerHTML = `
-      <div class="p-hode"><h1>Brukere</h1><p class="hjelp">Alle her kan se og endre alle prosjekter. Gi personen e-post og passord selv; de kan bytte passord under «Mitt passord».</p></div>
+      <div class="p-hode"><h1>Brukere</h1><p class="hjelp">Alle her kan se og endre alt, også penger og lån. Gi personen e-post og passord selv; de kan bytte passord under «Mitt passord».</p></div>
       <div class="filer">${liste.map(b => `<div class="fil" data-epost="${esc(b.epost)}">
         <span class="type">${b.rolle === 'admin' ? 'Admin' : 'Familie'}</span>
         <div><p class="navn" style="cursor:default">${esc(b.navn)}</p><p class="meta">${esc(b.epost)} · lagt til ${dato(b.opprettet)}</p></div>
@@ -388,14 +351,18 @@
   // ---------- ruting ----------
   async function rute() {
     const h = location.hash.replace(/^#\/?/, '').split('/');
-    document.querySelectorAll('[data-meny]').forEach(a => a.classList.toggle('på',
-      (a.dataset.meny === 'prosjekter' && (h[0] === '' || h[0] === 'p')) || a.dataset.meny === h[0]));
+    const meny = ['', 'p', 'oppgaver', 'startpakke'].includes(h[0]) ? 'oversikt' : h[0];
+    document.querySelectorAll('[data-meny]').forEach(a => { const på = a.dataset.meny === meny; a.classList.toggle('på', på); på ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     main.innerHTML = '<p class="laster">Henter …</p>';
     try {
       if (h[0] === 'p' && h[1]) await visProsjekt(decodeURIComponent(h[1]), h[2]);
       else if (h[0] === 'brukere') await visBrukere();
       else if (h[0] === 'passord') visPassord();
-      else await visProsjekter();
+      else if (h[0] === 'okonomi') await P.visØkonomi();
+      else if (h[0] === 'oppgaver') await P.visOppgaver();
+      else if (h[0] === 'leverandorer') await P.visLeverandører();
+      else if (h[0] === 'startpakke') await P.visStartpakke();
+      else await P.visOversikt();
     } catch (e) { main.innerHTML = `<h1>Noe gikk galt</h1><p class="hjelp">${esc(e.message)}</p><p><button class="knapp" onclick="location.reload()">Prøv igjen</button></p>`; }
     main.focus({ preventScroll: true });
   }

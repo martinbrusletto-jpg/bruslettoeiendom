@@ -41,13 +41,20 @@ til neste. Scroll opp går til starten av seksjonen. Klikk setter på pause.
 
 ## Plattformen (innlogget)
 
-`/plattform/` er familiens arbeidsflate: prosjekter, dokumenter og tegninger, og byggeregnskap.
+`/plattform/` er familiens arbeidsflate: porteføljen (penger, lån, mål, oppgaver, muligheter), eiendommene,
+tegninger og dokumenter, leverandører sortert på fag, og byggeregnskap.
 `/profil/` (merket og profilen) ligger bak samme innlogging.
 
 - `logg-inn/` innloggingssiden. `netlify/edge-functions/port.ts` sender alle uten økt dit.
 - `netlify/functions/api.mts` hele serverdelen (`/api/*`): innlogging, brukere, prosjekter, filer, regnskap.
 - `netlify/lib/okt.mts` signert økt (30 dager) og passord-hashing (PBKDF2).
 - `plattform/` brukerflaten (én side, `#/`-adresser). Laget for å være lett: stor tekst, store knapper, få valg.
+- `plattform/portefolje.js` oversikten, økonomien, eiendomssiden og leverandørene. `plattform.js` har ruter, dokumenter og regnskap.
+- Porteføljen lagres som lister under `portefolje/<samling>` (`GET/POST/DELETE /api/portefolje`). Feltene står i `SAMLINGER` i `api.mts`.
+  Lagring med gammel `endret` gir 409, så to personer ikke overskriver hverandre.
+- Neste rentebetaling ruller frem i nettleseren ut fra dato og hyppighet. Uten oppgitt beløp regnes det ut av saldo og rente.
+- `#/startpakke` leser en lokal mappe med `portefolje.json` og `tegninger/<eiendom>/<kategori>/`. Den kan kjøres flere ganger,
+  og overskriver ikke det noen har endret eller slettet. Pakken skal aldri legges i repoet, som er offentlig.
 - Data ligger i Netlify Blobs (butikken `plattform`), aldri i repoet. Filer lagres i deler på 4 MB.
 - Første innlogging: job@reserva.as med passordet i `PROFIL_PASSORD` blir administrator.
   Administrator gir andre tilgang under «Brukere». Bytter man `PROFIL_PASSORD`, logges alle ut.
