@@ -6,11 +6,7 @@
   const scenes = [...document.querySelectorAll('.scene')];
   const FADE = .05;
 
-  document.querySelectorAll('[data-words]').forEach(el => {
-    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-  });
-
-  // ---- 0: huset trekker seg ned og avdekker merket ----
+  // ---- huset trekker seg ned og avdekker merket ----
   const segs = [...document.querySelectorAll('#bigmark .seg')];
   const wm = $('wm'), rule = $('rule'), lock = $('lock'), introSub = $('introSub'), introImg = $('introImg');
   const top = document.querySelector('.top');
@@ -45,40 +41,14 @@
   // Kapittelmenyen vises først når introen er forbi, så den ikke ligger oppå bildet.
   const visRail = () => rail0.classList.toggle('skjult', $('intro').getBoundingClientRect().bottom > innerHeight * .6);
 
-  // ---- II: solbanen og huset ----
-  const arc = $('sunArc'), sun = $('sun'), halo = $('halo'), sunT = $('sunT'), hus = $('hus'), ray = $('ray'), siteState = $('siteState');
-  const arcLen = arc.getTotalLength();
-  const fmt = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60 / 10) * 10 % 60).padStart(2, '0');
-  function drawSite(p) {
-    const ts = ease(span(p, .04, .72));
-    const pt = arc.getPointAtLength(arcLen * ts);
-    [sun, halo].forEach(c => { c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); });
-    sunT.setAttribute('x', pt.x); sunT.setAttribute('y', pt.y - 16);
-    sunT.textContent = fmt(4 + ts * 18.7);
-    const rot = -18 * ease(span(p, .5, .78));
-    hus.setAttribute('transform', `translate(300 214) rotate(${rot})`);
-    const locked = p > .8;
-    const a = rot * Math.PI / 180, tx = 300 + (-113 * Math.cos(a) - 31 * Math.sin(a)), ty = 214 + (-113 * Math.sin(a) + 31 * Math.cos(a));
-    ray.setAttribute('x1', pt.x); ray.setAttribute('y1', pt.y); ray.setAttribute('x2', tx); ray.setAttribute('y2', ty);
-    ray.setAttribute('opacity', ts > .78 ? .9 : 0);
-    siteState.innerHTML = locked ? '<b>Dreid 18° · kveldssol på terrassen til 21:40</b> · eksempel' : 'Huset dreies …';
-  }
-
-  // ---- III: spørsmålene krysses av ----
-  const qs = [...$('qs').children];
-  function drawQs(p) {
-    const n = qs.length * span(p, .06, .82);
-    qs.forEach((q, i) => q.classList.toggle('on', i < n));
-  }
-
-  // ---- IV: detaljstripen glir sideveis ----
+  // ---- detaljstripen glir sideveis ----
   const track = $('track');
   function drawTrack(p) {
     const max = Math.max(0, track.scrollWidth - innerWidth);
     track.style.setProperty('--x', -max * ease(span(p, .04, .92)) + 'px');
   }
 
-  // ---- V: arkivet ----
+  // ---- arkivet ----
   const ARK = [
     [1990, 'Øvre Ullern Terrasse 5', 'Terrasseleiligheter · Ullern', 21, 'a-ovre-ullern-terrasse-5'],
     [1993, 'Halvor Torgersens vei 14–20', 'Leiligheter · Ris', 20, 'a-halvor-torgersens-vei'],
@@ -166,14 +136,7 @@
         const o = sc.id === 'intro' && rolig.matches ? 1 : Math.min(a <= 0 ? 1 : clamp((p - a) / FADE), b >= 1 ? 1 : clamp((b - p) / FADE));
         el.style.opacity = o; el.style.visibility = o === 0 ? 'hidden' : '';
       });
-      sc.querySelectorAll('[data-words]').forEach(el => {
-        const [a, b] = el.dataset.words.split(',').map(Number), ws = el.children, n = ws.length * span(p, a, b);
-        for (let i = 0; i < ws.length; i++) ws[i].classList.toggle('on', i < n);
-      });
       if (sc.id === 'intro') drawIntro(p);
-      if (sc.id === 'loftet') $('vowImg').style.setProperty('--w', ease(span(p, .5, .76)));
-      if (sc.id === 'tomten') drawSite(p);
-      if (sc.id === 'sporsmal') drawQs(p);
       if (sc.id === 'detaljer') drawTrack(p);
       if (sc.id === 'arkivet') drawArk(p);
     });
