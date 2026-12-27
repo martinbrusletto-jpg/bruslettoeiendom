@@ -3,7 +3,6 @@
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const span = (p, a, b) => clamp((p - a) / (b - a));
   const $ = id => document.getElementById(id);
-  const NS = 'http://www.w3.org/2000/svg';
   const scenes = [...document.querySelectorAll('.scene')];
   const FADE = .05;
 
@@ -11,47 +10,40 @@
     el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
   });
 
-  // ---- modulnettet bak merket ----
-  const grid = $('grid');
-  const ln = (g, x1, y1, x2, y2) => { const l = document.createElementNS(NS, 'line'); Object.entries({ x1, y1, x2, y2, pathLength: 1 }).forEach(([k, v]) => l.setAttribute(k, v)); g.appendChild(l); };
-  for (let x = 0; x <= 13; x++) ln(grid, Math.min(x, 12.75), -.8, Math.min(x, 12.75), 16.8);
-  for (let y = 0; y <= 16; y++) ln(grid, -.8, y, 13.55, y);
-
-  // ---- 0: merket konstrueres ----
-  const big = $('bigmark'), segs = [...big.querySelectorAll('.seg')], consEl = $('cons');
+  // ---- 0: huset trekker seg ned og avdekker merket ----
+  const segs = [...document.querySelectorAll('#bigmark .seg')];
   const wm = $('wm'), rule = $('rule'), lock = $('lock'), introSub = $('introSub'), introImg = $('introImg');
   const top = document.querySelector('.top');
-  let wmW = 0, s0 = 3, imgMax = 0, liftMax = 0;
+  let wmW = 0, vh0 = 0, gut = 0, imgMax = 0;
+  const rolig = matchMedia('(prefers-reduced-motion: reduce)');
   function measure() {
     wm.style.width = 'auto'; wmW = wm.scrollWidth; wm.style.width = '0px';
-    const h = big.getBoundingClientRect().height / (parseFloat(big.style.getPropertyValue('--s')) || 1);
-    s0 = Math.max(1.4, Math.min(innerHeight * .52, innerWidth * .62 * 16 / 12.75) / h);
     // Bildet får plassen som er igjen under teksten, og teksten midtstilles mellom toppmenyen og bildet.
-    const vh = lock.parentElement.clientHeight, gut = parseFloat(getComputedStyle(introImg).bottom) || 0, topH = 64;
+    const vh = vh0 = lock.parentElement.clientHeight, topH = 64;
+    gut = parseFloat(getComputedStyle(lock.parentElement).paddingLeft) || 0;
     const block = lock.offsetHeight + 26 + introSub.offsetHeight;
     imgMax = Math.max(0, Math.min(vh * .46, vh - gut - topH - block - 48));
-    liftMax = (topH + vh - gut - imgMax) / 2 - vh / 2;
-  }
-  // Rekkefølge som et bygg: bærevegg, dekke, buene, så E-armene.
-  const SEG = [[.15, .21], [.17, .23], [.21, .27], [.24, .30], [.26, .32], [.30, .35], [.31, .36]];
-  function drawIntro(p) {
-    consEl.style.setProperty('--gk', ease(span(p, .01, .12)));
-    consEl.style.setProperty('--rk', ease(span(p, .07, .16)));
-    consEl.style.setProperty('--ak', ease(span(p, .10, .16)));
-    segs.forEach((s, i) => s.style.strokeDashoffset = 1 - ease(span(p, SEG[i][0], SEG[i][1])));
-    consEl.style.setProperty('--co', 1 - ease(span(p, .36, .44)));
-    const tr = ease(span(p, .38, .50));
-    big.style.setProperty('--s', s0 + (1 - s0) * tr);
-    const t = ease(span(p, .44, .56));
-    wm.style.width = wmW * t + 'px';
-    rule.style.setProperty('--t', t);
-    const ti = ease(span(p, .64, .95)), imgH = ti * imgMax;
-    introImg.style.height = imgH + 'px';
-    const lift = liftMax * ti;
+    const lift = (topH + vh - gut - imgMax) / 2 - vh / 2;
     lock.style.setProperty('--ny', lift + 'px');
     introSub.style.setProperty('--ny', lift + 'px');
+  }
+  // Rekkefølge som et bygg: bærevegg, dekke, buene, så E-armene.
+  const SEG = [[.22, .34], [.24, .36], [.28, .40], [.30, .42], [.33, .44], [.36, .47], [.37, .48]];
+  const rail0 = document.querySelector('.rail');
+  function drawIntro(p) {
+    if (rolig.matches) p = 1;
+    const k = ease(span(p, .05, .5)), m = gut * k;
+    introImg.style.left = introImg.style.right = introImg.style.bottom = m + 'px';
+    introImg.style.height = vh0 + (imgMax - vh0) * k + 'px';
+    top.classList.toggle('paa-bilde', vh0 - m - (vh0 + (imgMax - vh0) * k) < 34);
+    segs.forEach((s, i) => s.style.strokeDashoffset = 1 - ease(span(p, SEG[i][0], SEG[i][1])));
+    const t = ease(span(p, .36, .56));
+    wm.style.width = wmW * t + 'px';
+    rule.style.setProperty('--t', t);
     top.style.setProperty('--topo', p > .9 ? 1 : 0);
   }
+  // Kapittelmenyen vises først når introen er forbi, så den ikke ligger oppå bildet.
+  const visRail = () => rail0.classList.toggle('skjult', $('intro').getBoundingClientRect().bottom > innerHeight * .6);
 
   // ---- II: solbanen og huset ----
   const arc = $('sunArc'), sun = $('sun'), halo = $('halo'), sunT = $('sunT'), hus = $('hus'), ray = $('ray'), siteState = $('siteState');
@@ -171,7 +163,7 @@
       const p = clamp(-r.top / (r.height - vh));
       sc.querySelectorAll('[data-r]').forEach(el => {
         const [a, b] = el.dataset.r.split(',').map(Number);
-        const o = Math.min(a <= 0 ? 1 : clamp((p - a) / FADE), b >= 1 ? 1 : clamp((b - p) / FADE));
+        const o = sc.id === 'intro' && rolig.matches ? 1 : Math.min(a <= 0 ? 1 : clamp((p - a) / FADE), b >= 1 ? 1 : clamp((b - p) / FADE));
         el.style.opacity = o; el.style.visibility = o === 0 ? 'hidden' : '';
       });
       sc.querySelectorAll('[data-words]').forEach(el => {
@@ -185,6 +177,7 @@
       if (sc.id === 'detaljer') drawTrack(p);
       if (sc.id === 'arkivet') drawArk(p);
     });
+    visRail();
     let cur = null;
     chapters.forEach(c => { if (c.getBoundingClientRect().top < vh * .5) cur = c.id; });
     rail.forEach(a => a.classList.toggle('on', a.dataset.for === cur));
