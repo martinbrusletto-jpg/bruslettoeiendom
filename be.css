@@ -68,8 +68,12 @@ p{margin:0}
   font-size:clamp(17px,2.35vw,30px);font-weight:500;letter-spacing:.24em;line-height:1}
 .lock .wm span{display:block}
 .intro-sub{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;transform:translateY(var(--ny,0px))}
-.intro-sub .claim{font-size:clamp(15px,1.3vw,18px);font-weight:500;letter-spacing:-.01em}
-.intro-sub .since{color:var(--ink-3)}
+.intro-sub .role{color:var(--cu-ink)}
+.intro-sub .claim{font-size:clamp(25px,2.7vw,40px);font-weight:500;letter-spacing:-.025em;line-height:1.12;margin-top:clamp(8px,1.6vh,18px)}
+.intro-sub .claim span{display:inline-block}
+.intro-sub .claim span+span{margin-left:.12em}
+.intro-sub .ingress{font-size:clamp(15px,1.2vw,17px);line-height:1.5;color:var(--ink-2);max-width:56ch;margin-top:clamp(4px,.8vh,10px);text-wrap:balance}
+@media (max-width:640px){.intro-sub .claim span{display:block}.intro-sub .claim span+span{margin-left:0}}
 .intro-img{position:absolute;left:var(--gut);right:var(--gut);bottom:var(--gut);height:0;overflow:hidden;will-change:height}
 .intro-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
 .hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);color:var(--ink-3)}

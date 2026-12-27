@@ -21,11 +21,16 @@
   const big = $('bigmark'), segs = [...big.querySelectorAll('.seg')], consEl = $('cons');
   const wm = $('wm'), rule = $('rule'), lock = $('lock'), introSub = $('introSub'), introImg = $('introImg');
   const top = document.querySelector('.top');
-  let wmW = 0, s0 = 3;
+  let wmW = 0, s0 = 3, imgMax = 0, liftMax = 0;
   function measure() {
     wm.style.width = 'auto'; wmW = wm.scrollWidth; wm.style.width = '0px';
     const h = big.getBoundingClientRect().height / (parseFloat(big.style.getPropertyValue('--s')) || 1);
     s0 = Math.max(1.4, Math.min(innerHeight * .52, innerWidth * .62 * 16 / 12.75) / h);
+    // Bildet får plassen som er igjen under teksten, og teksten midtstilles mellom toppmenyen og bildet.
+    const vh = lock.parentElement.clientHeight, gut = parseFloat(getComputedStyle(introImg).bottom) || 0, topH = 64;
+    const block = lock.offsetHeight + 26 + introSub.offsetHeight;
+    imgMax = Math.max(0, Math.min(vh * .46, vh - gut - topH - block - 48));
+    liftMax = (topH + vh - gut - imgMax) / 2 - vh / 2;
   }
   // Rekkefølge som et bygg: bærevegg, dekke, buene, så E-armene.
   const SEG = [[.15, .21], [.17, .23], [.21, .27], [.24, .30], [.26, .32], [.30, .35], [.31, .36]];
@@ -40,9 +45,9 @@
     const t = ease(span(p, .44, .56));
     wm.style.width = wmW * t + 'px';
     rule.style.setProperty('--t', t);
-    const ti = ease(span(p, .64, .95)), imgH = ti * innerHeight * .46;
+    const ti = ease(span(p, .64, .95)), imgH = ti * imgMax;
     introImg.style.height = imgH + 'px';
-    const lift = -imgH * .55;
+    const lift = liftMax * ti;
     lock.style.setProperty('--ny', lift + 'px');
     introSub.style.setProperty('--ny', lift + 'px');
     top.style.setProperty('--topo', p > .9 ? 1 : 0);
