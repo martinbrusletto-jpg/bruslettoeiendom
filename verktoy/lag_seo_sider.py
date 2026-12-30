@@ -15,7 +15,7 @@ ADR = {"streetAddress": "Helleveien 8", "postalCode": "0376", "addressLocality":
 
 # (år, adresse, sted, kommune, type, antall boliger eller None, bilde eller None, til salgs-lenke eller None)
 PROSJEKTER = [
-    (2027, "Varden 8", "Kvitfjell", "Ringebu", "Fjellhytte", 1, "varden", "https://bruslettoeiendom.no/varden8/"),
+    (2027, "Varden 8", "Kvitfjell", "Ringebu", "Fjellhytte", 1, "varden8", "https://bruslettoeiendom.no/varden8/"),
     (2023, "Heyerdahls vei 8B", "Slemdal", "Oslo", "Enebolig", 1, "inngang", "https://bruslettoeiendom.no/heyerdahlsvei8/"),
     (2021, "Tangenodden 13", "Sandefjord", "Sandefjord", "Strandeiendom", 1, "tangenodden", None),
     (2020, "Helleveien 8", "Holmendammen", "Oslo", "Leiligheter", 6, "helleveien", None),

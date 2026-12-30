@@ -65,7 +65,7 @@
     [2020, 'Helleveien 8', 'Leiligheter · Holmendammen', 6, 'helleveien'],
     [2021, 'Tangenodden 13', 'Strandeiendom · Sandefjord', 1, 'tangenodden'],
     [2023, 'Heyerdahls vei 8B', 'Enebolig · Slemdal', 1, 'inngang'],
-    [2027, 'Varden 8', 'Fjellhytte · Kvitfjell', 1, 'varden']];
+    [2027, 'Varden 8', 'Fjellhytte · Kvitfjell', 1, 'varden8']];
   const arkImg = $('arkImg'), axis = $('axis');
   const Y0 = 1990, Y1 = 2027, pos = y => (y - Y0) / (Y1 - Y0) * 100;
   const frames = ARK.map(r => {

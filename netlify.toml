@@ -161,3 +161,18 @@
   to = "https://varden8.netlify.app/.netlify/functions/quick-register"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/varden8/en/*"
+  to = "/varden8/"
+  status = 301
+
+[[redirects]]
+  from = "/varden8/takk.html"
+  to = "/varden8/"
+  status = 301
+
+[[redirects]]
+  from = "/varden8/thank-you.html"
+  to = "/varden8/"
+  status = 301
